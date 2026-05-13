@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选手计分系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* 日期导航 */
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: #5a6268;
+        }
+
+        .date-tab {
+            padding: 8px 28px;
+            background: #2d8cf0;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        /* 表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        table td, table th {
+            border: 1px solid #000;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        .score-5 { background: #ff9999; font-weight: bold; }
+        .score-4 { background: #99ccff; font-weight: bold; }
+        .score-3 { background: #99ff99; font-weight: bold; }
+        .score-2 { background: #ffff99; font-weight: bold; }
+        .score-1 { background: #ffcc99; font-weight: bold; }
+
+        .team-title {
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        /* 选手编号 */
+        .num {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 3px;
+            background: #fff;
+            border: 1px solid #666;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .num:hover {
+            background: #f0f0f0;
+        }
+
+        /* 选手分组 */
+        .player-group {
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .player-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 12px;
+            border: 1px solid #000;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        /* 总分 */
+        .total {
+            color: red;
+            font-weight: bold;
+            margin-left: 10px;
+            font-size: 16px;
+        }
+
+        /* 保存按钮 */
+        .save-box {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        #saveBtn {
+            padding: 10px 30px;
+            font-size: 15px;
+            background: #00c48c;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #saveBtn:hover {
+            background: #00a879;
+        }
+
+        .tip {
+            text-align: center;
+            color: #666;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">选手计分板</div>
+
+        <!-- 日期导航 -->
+        <div class="date-nav">
+            <button class="nav-btn" id="prevDay">← 前一天</button>
+            <div class="date-tab" id="currentDateTxt"></div>
+            <button class="nav-btn" id="nextDay">后一天 →</button>
+        </div>
+        <div class="tip" id="tipTxt">✅ 所有日期均可计分</div>
+
+        <!-- 计分板 -->
+        <table>
+            <tr>
+                <th>分值</th>
+                <th colspan="15" class="team-title">
+                    男生队 <span class="total" id="boyTotal">0</span>
+                </th>
+                <th colspan="15" class="team-title">
+                    女生队 <span class="total" id="girlTotal">0</span>
+                </th>
+            </tr>
+            <tr>
+                <td class="score-5">5分</td>
+                <td colspan="15" id="boy5"></td>
+                <td colspan="15" id="girl5"></td>
+            </tr>
+            <tr>
+                <td class="score-4">4分</td>
+                <td colspan="15" id="boy4"></td>
+                <td colspan="15" id="girl4"></td>
+            </tr>
+            <tr>
+                <td class="score-3">3分</td>
+                <td colspan="15" id="boy3"></td>
+                <td colspan="15" id="girl3"></td>
+            </tr>
+            <tr>
+                <td class="score-2">2分</td>
+                <td colspan="15" id="boy2"></td>
+                <td colspan="15" id="girl2"></td>
+            </tr>
+            <tr>
+                <td class="score-1">1分</td>
+                <td colspan="15" id="boy1"></td>
+                <td colspan="15" id="girl1"></td>
+            </tr>
+        </table>
+
+        <!-- 选手分两行显示 -->
+        <div class="player-group">男生选手（1-21号）</div>
+        <div class="player-list" id="boyList"></div>
+
+        <div class="player-group">女生选手（22-41号）</div>
+        <div class="player-list" id="girlList"></div>
+
+        <!-- 保存 -->
+        <div class="save-box">
+            <button id="saveBtn">保存当前计分数据</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== 工具函数 ==========
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function getDay(str, offset) {
+            const d = new Date(str);
+            d.setDate(d.getDate() + offset);
+            return formatDate(d);
+        }
+
+        // ========== 全局数据 ==========
+        const TODAY = formatDate(new Date());
+        let currentDate = TODAY;
+        let data = JSON.parse(localStorage.getItem('scoreData')) || {};
+        let totalData = JSON.parse(localStorage.getItem('totalData')) || { boy: 0, girl: 0 };
+
+        // 初始化日期数据
+        function initDate(day) {
+            if (data[day]) return;
+
+            const prevDay = getDay(day, -1);
+            data[day] = {};
+
+            // 初始化当日选手分数为0
+            for (let i = 1; i <= 41; i++) {
+                data[day][i] = 0;
+            }
+
+            // 如果是往后翻页，继承累计总分，但清空当日得分
+            if (prevDay in data) {
+                calcTotal(prevDay);
+            }
+        }
+
+        // 计算总分
+        function calcTotal(day) {
+            let b = 0, g = 0;
+            for (let i = 1; i <= 41; i++) {
+                const s = data[day][i];
+                i <= 21 ? (b += s) : (g += s);
+            }
+            totalData.boy += b;
+            totalData.girl += g;
+            saveTotal();
+        }
+
+        // ========== 页面加载 ==========
+        window.onload = function () {
+            initDate(TODAY);
+            renderPlayers();
+            refreshBoard();
+        };
+
+        // ========== 日期切换 ==========
+        document.getElementById('prevDay').onclick = () => {
+            currentDate = getDay(currentDate, -1);
+            initDate(currentDate);
+            refreshBoard();
+        };
+
+        document.getElementById('nextDay').onclick = () => {
+            currentDate = getDay(currentDate, 1);
+            initDate(currentDate);
+            refreshBoard();
+        };
+
+        // ========== 渲染选手 ==========
+        function renderPlayers() {
+            const boyList = document.getElementById('boyList');
+            const girlList = document.getElementById('girlList');
+            boyList.innerHTML = '';
+            girlList.innerHTML = '';
+
+            for (let i = 1; i <= 21; i++) boyList.appendChild(createBtn(i));
+            for (let i = 22; i <= 41; i++) girlList.appendChild(createBtn(i));
+        }
+
+        function createBtn(id) {
+            const el = document.createElement('span');
+            el.className = 'num';
+            el.innerText = id;
+            el.onclick = () => addScore(id);
+            return el;
+        }
+
+        // ========== 加分 ==========
+        function addScore(id) {
+            if (data[currentDate][id] >= 5) return;
+            data[currentDate][id]++;
+            refreshBoard();
+        }
+
+        // ========== 减分 ==========
+        function minusScore(id) {
+            if (data[currentDate][id] <= 0) return;
+            data[currentDate][id]--;
+            refreshBoard();
+        }
+
+        // ========== 刷新计分板 ==========
+        function refreshBoard() {
+            for (let s = 1; s <= 5; s++) {
+                document.getElementById('boy' + s).innerHTML = '';
+                document.getElementById('girl' + s).innerHTML = '';
+            }
+
+            let todayBoy = 0, todayGirl = 0;
+            const scores = data[currentDate];
+
+            for (let id = 1; id <= 41; id++) {
+                const s = scores[id];
+                if (s === 0) continue;
+
+                id <= 21 ? (todayBoy += s) : (todayGirl += s);
+
+                const num = document.createElement('span');
+                num.className = 'num';
+                num.innerText = id;
+                num.onclick = () => minusScore(id);
+
+                const cell = id <= 21 ? document.getElementById('boy' + s) : document.getElementById('girl' + s);
+                cell.appendChild(num);
+            }
+
+            // 显示：累计总分 = 历史总 + 当日得分
+            document.getElementById('boyTotal').innerText = totalData.boy + todayBoy;
+            document.getElementById('girlTotal').innerText = totalData.girl + todayGirl;
+            document.getElementById('currentDateTxt').innerText = currentDate;
+        }
+
+        // ========== 保存 ==========
+        function saveTotal() {
+            localStorage.setItem('totalData', JSON.stringify(totalData));
+        }
+
+        document.getElementById('saveBtn').onclick = () => {
+            localStorage.setItem('scoreData', JSON.stringify(data));
+            alert('✅ 保存成功！数据已永久留存');
+        };
+    </script>
+</body>
+</html>
